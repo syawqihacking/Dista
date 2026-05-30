@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pt Sumekar.id - Pesan Tiket Tanpa Ribet</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Tema Merah Tua Berani */
+            --primary-red: #8B0000; /* Merah tua yang berani (DarkRed) */
+            --dark-red: #5C0000;    /* Merah yang lebih gelap untuk kontras */
+            --light-red: #FCEAEA;   /* Merah sangat muda untuk background */
+            
+            --text-dark: #333333;
+            --text-gray: #666666;
+            --white: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--white);
+            color: var(--text-dark);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* --- NOTIFIKASI TOAST --- */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: -400px;
+            background: #4CAF50;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: right 0.5s ease-out;
+            z-index: 9999;
+        }
+        .toast.show { right: 20px; }
+
+        /* --- NAVIGASI --- */
+        header {
+            background-color: var(--white);
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .logo-text {
+            color: var(--primary-red);
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* --- BUTTON GLOBAL --- */
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            border-radius: 5px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            text-align: center;
+        }
+        .btn-primary {
+            background-color: var(--primary-red);
+            color: var(--white);
+        }
+        .btn-primary:hover { background-color: var(--dark-red); }
+        .btn-outline {
+            background-color: transparent;
+            color: var(--primary-red);
+            border: 2px solid var(--primary-red);
+        }
+        .btn-outline:hover {
+            background-color: var(--light-red);
+        }
+        /* Efek ditekan untuk semua tombol class .btn */
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            background-color: var(--primary-red);
+            color: var(--white);
+            padding: 60px 5% 100px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-content {
+            flex: 1;
+            max-width: 50%;
+            z-index: 2;
+            animation: slideInLeft 1s ease forwards;
+        }
+        .hero-content h1 {
+            font-size: 3rem;
+            line-height: 1.2;
+            margin-bottom: 20px;
+        }
+        .hero-content p {
+            font-size: 1rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+        .hero-buttons {
+            display: flex;
+            gap: 15px;
+        }
+        .btn-hero {
+            background-color: #FFB3B3;
+            color: var(--dark-red);
+        }
+        .hero-image {
+            flex: 1;
+            position: relative;
+            z-index: 1;
+            animation: slideInRight 1s ease forwards;
+        }
+        .hero-image img {
+            width: 100%;
+            max-width: 600px;
+            display: block;
+            margin-left: auto;
+        }
+
+        /* --- TENTANG KAMI --- */
+        .about-section {
+            background-color: var(--light-red);
+            padding: 60px 5%;
+            text-align: left;
+        }
+        .about-content {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .about-content h2 {
+            color: var(--dark-red);
+            margin-bottom: 20px;
+        }
+        .partners {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            margin: 20px 0;
+            font-weight: bold;
+            color: var(--primary-red);
+        }
+
+        /* --- FITUR SECTION --- */
+        .features {
+            padding: 60px 5%;
+            text-align: center;
+            background-color: var(--white);
+        }
+        .features h2 {
+            color: var(--primary-red);
+            margin-bottom: 40px;
+        }
+        .feature-grid {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        .feature-card {
+            background-color: var(--light-red);
+            padding: 30px;
+            border-radius: 50px; 
+            width: 30%;
+            min-width: 250px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+        }
+        .feature-card:hover { transform: translateY(-5px); }
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--primary-red);
+        }
+        .feature-card h3 { color: var(--dark-red); margin-bottom: 10px; font-size: 1.1rem; }
+        .feature-card p { font-size: 0.9rem; color: var(--text-gray); }
+
+        /* --- TABEL JADWAL SECTION --- */
+        .schedule {
+            background-color: var(--dark-red);
+            padding: 60px 5%;
+            text-align: center;
+        }
+        .schedule h2 {
+            color: var(--white);
+            margin-bottom: 30px;
+        }
+        .table-container {
+            background: var(--white);
+            border-radius: 10px;
+            padding: 20px;
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+        th, td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background-color: #f8f9fa;
+            color: var(--dark-red);
+            font-weight: 600;
+        }
+        .table-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        .btn-light {
+            background-color: var(--light-red);
+            color: var(--dark-red);
+        }
+
+        /* --- CARA PESAN SECTION --- */
+        .how-to {
+            padding: 60px 5%;
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            background-color: var(--white);
+        }
+        .how-image {
+            flex: 1;
+            text-align: center;
+            position: relative;
+        }
+        .how-image img {
+            width: 80%;
+            max-width: 400px;
+            border-radius: 50%;
+            background-color: var(--primary-red);
+            padding: 20px;
+        }
+        .how-steps {
+            flex: 1.5;
+        }
+        .how-steps h2 {
+            color: var(--dark-red);
+            margin-bottom: 30px;
+        }
+        .step-item {
+            display: flex;
+            align-items: center;
+            background-color: var(--light-red);
+            margin-bottom: 15px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            gap: 20px;
+        }
+        .step-number {
+            background-color: var(--primary-red);
+            color: white;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        /* --- FAQ SECTION --- */
+        .faq {
+            padding: 60px 5%;
+            text-align: center;
+            background-color: var(--white);
+        }
+        .faq h2 {
+            color: var(--dark-red);
+            margin-bottom: 30px;
+        }
+        .faq-item {
+            background-color: var(--primary-red);
+            color: white;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            text-align: left;
+            cursor: pointer;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            display: flex;
+            justify-content: space-between;
+        }
+        .faq-item:hover { background-color: var(--dark-red); }
+
+        /* --- FOOTER --- */
+        footer {
+            background-color: var(--dark-red);
+            color: var(--white);
+            padding: 40px 5% 20px;
+            font-size: 0.9rem;
+        }
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .footer-col h3 { margin-bottom: 15px; }
+        .footer-bottom {
+            text-align: center;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 20px;
+            opacity: 0.7;
+        }
+
+        /* --- ANIMASI --- */
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @media (max-width: 768px) {
+            .hero, .how-to { flex-direction: column; text-align: center; }
+            .hero-content { max-width: 100%; margin-bottom: 40px; }
+            .hero-buttons { justify-content: center; }
+            .feature-card { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toastNotif" class="toast">
+        🚢 Login Berhasil! Selamat datang di Pt Sumekar.id.
+    </div>
+
+    <header>
+        <a href="#" class="logo-text">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            Pt Sumekar.id
+        </a>
+        <a href="#" class="btn btn-outline" style="padding: 8px 15px; font-size: 0.9rem;">Masuk / Daftar</a>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Pesan Tiket Tanpa Ribet<br>Perjalanan Jadi Mudah</h1>
+            <p>Platform pemesanan tiket kapal laut terbesar dan terpercaya. Mulai petualangan laut Anda sekarang dengan harga terbaik dan pelayanan profesional.</p>
+            <div class="hero-buttons">
+                <button class="btn btn-hero">Pesan Sekarang</button>
+                <button class="btn btn-outline" style="border-color: white; color: white;">Info Lanjut</button>
+            </div>
+        </div>
+        <div class="hero-image">
+            <img src="https://awsimages.detik.net.id/community/media/visual/2022/11/29/pt-sumekar-sumenep_169.jpeg?w=700&q=90" alt="Kapal Pesiar" style="border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+        </div>
+    </section>
+
+    <section class="about-section">
+        <div class="about-content">
+            <h2>Tentang Pt Sumekar.id</h2>
+            <div class="partners">
+                <span>Mitra Resmi:</span>
+                <span style="font-size: 1.5rem;">⚓ Pt Sumekar</span>
+            </div>
+            <p>Pt Sumekar.id adalah platform keagenan resmi untuk pemesanan tiket kapal laut di seluruh Indonesia. Kami berkomitmen memberikan pengalaman pemesanan yang cepat, aman, dan transparan bagi seluruh penumpang yang ingin melintasi nusantara.</p>
+        </div>
+    </section>
+
+    <section class="features">
+        <h2>Mengapa Memilih Pt Sumekar.id?</h2>
+        <div class="feature-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🚀</div>
+                <h3>Cepat & Mudah</h3>
+                <p>Proses pemesanan tiket hanya memakan waktu kurang dari 5 menit.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔒</div>
+                <h3>Transaksi Aman</h3>
+                <p>Dilengkapi sistem keamanan terenkripsi untuk setiap pembayaran.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📞</div>
+                <h3>CS 24/7 Hari</h3>
+                <p>Dukungan pelanggan siap membantu kendala Anda kapan pun.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="schedule">
+        <h2>Info Jadwal Tiket Kapal Laut</h2>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rute</th>
+                        <th>Tanggal</th>
+                        <th>Waktu</th>
+                        <th>Harga</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Sumenep - Kangean</td>
+                        <td>1 Juni 2026</td>
+                        <td>10:00 WIB</td>
+                        <td>Rp 90.000</td>
+                    </tr>
+                    <tr>
+                        <td>Sumenep - Sapeken</td>
+                        <td>14 Okt 2026</td>
+                        <td>08:00 WIB</td>
+                        <td>Rp 100.000</td>
+                    </tr>
+                    <tr>
+                        <td>sumenep - Bali</td>
+                        <td>15 Okt 2026</td>
+                        <td>14:00 WITA</td>
+                        <td>Rp 150.000</td>
+                    </tr>
+                    <tr>
+                        <td>Sumenep - Surabaya</td>
+                        <td>18 Okt 2026</td>
+                        <td>09:00 WITA</td>
+                        <td>Rp 110.000</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="table-controls">
+            <button class="btn btn-light">Lihat Jadwal Lengkap</button>
+            <button class="btn btn-light">Cek Rute Tersedia</button>
+        </div>
+    </section>
+
+    <section class="how-to">
+        <div class="how-image">
+            <img src="foto/1001192793.png" alt="Customer Service" width="300">
+        </div>
+        <div class="how-steps">
+            <h2>4 Langkah Mudah Memesan Tiket di Pt Sumekar.id</h2>
+            
+            <div class="step-item">
+                <div class="step-number">1</div>
+                <div>
+                    <h3>Pilih Rute & Jadwal</h3>
+                    <p style="font-size: 0.9rem; color: #666;">Tentukan pelabuhan asal, tujuan, dan tanggal keberangkatan Anda.</p>
+                </div>
+            </div>
+            
+            <div class="step-item">
+                <div class="step-number">2</div>
+                <div>
+                    <h3>Isi Data Penumpang</h3>
+                    <p style="font-size: 0.9rem; color: #666;">Lengkapi identitas diri sesuai dengan KTP/Paspor yang berlaku.</p>
+                </div>
+            </div>
+            
+            <div class="step-item">
+                <div class="step-number">3</div>
+                <div>
+                    <h3>Lakukan Pembayaran</h3>
+                    <p style="font-size: 0.9rem; color: #666;">Pilih metode pembayaran yang tersedia (Transfer Bank, E-Wallet, dll).</p>
+                </div>
+            </div>
+            
+            <div class="step-item">
+                <div class="step-number">4</div>
+                <div>
+                    <h3>E-Tiket Diterima</h3>
+                    <p style="font-size: 0.9rem; color: #666;">Tiket elektronik akan dikirim ke email dan WhatsApp Anda.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="faq">
+        <h2>Pertanyaan yang Sering Diajukan</h2>
+        <div class="faq-item">
+            <span>Bagaimana cara membatalkan tiket?</span>
+            <span>+</span>
+        </div>
+        <div class="faq-item">
+            <span>Apakah harga sudah termasuk asuransi Jasa Raharja?</span>
+            <span>+</span>
+        </div>
+        <div class="faq-item">
+            <span>Apa syarat dokumen untuk naik ke kapal?</span>
+            <span>+</span>
+        </div>
+        <div class="faq-item">
+            <span>Berapa maksimal barang bawaan yang diizinkan?</span>
+            <span>+</span>
+        </div>
+    </section> 
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-col" style="flex: 2; min-width: 250px;">
+                <h3 class="logo-text" style="color: white; margin-bottom: 10px;">Pt Sumekar.id</h3>
+                <p>Agen perjalanan tiket kapal laut terpercaya. Melayani perjalanan antar pulau seluruh nusantara dengan aman dan nyaman.</p>
+            </div>
+            <div class="footer-col" style="flex: 1; min-width: 200px;">
+                <h3>Kantor Pusat</h3>
+                <p>Jl. Trunojoyo No.137, Karangrawa, Bangselok, Kec. Kota Sumenep<br>sumenep, 69416<br>Indonesia</p>
+            </div>
+            <div class="footer-col" style="flex: 1; min-width: 200px;">
+                <h3>Kontak</h3>
+                <p>CS: 0811-2233-4455<br>Email: cs@Pt Sumekarl.id</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2023 Pt Sumekar.id - PT Perjalanan Nusantara. Hak Cipta Dilindungi.
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            setTimeout(() => {
+                const toast = document.getElementById('toastNotif');
+                if (toast) { 
+                    toast.classList.add('show');
+                    
+                    // Hilangkan notifikasi setelah 4 detik
+                    setTimeout(() => {
+                        toast.classList.remove('show');
+                    }, 4000);
+                }
+            }, 500); 
+        });
+
+        const faqs = document.querySelectorAll('.faq-item');
+        faqs.forEach(faq => {
+            faq.addEventListener('click', function() {
+                this.style.transform = 'scale(0.98)';
+                setTimeout(() => {
+                    this.style.transform = 'scale(1)';
+                }, 150);
+            });
+        });
+    </script>
+
+</body>
+</html>
